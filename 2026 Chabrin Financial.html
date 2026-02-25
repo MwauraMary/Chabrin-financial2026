@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHABRIN FINANCIAL 2026</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family:Segoe UI, Arial;
+
+    /* Apartment Background fully fits screen with blur overlay */
+    background: 
+        linear-gradient(rgba(10,42,102,0.35), rgba(10,42,102,0.35)),
+        url("apartment.jpg"); /* put image in same folder as HTML */
+    background-size: 100% 100%;  /* Stretch to fit width and height */
+    background-repeat: no-repeat;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+/* GLASS EFFECT CONTAINER */
+.container{
+    max-width:1100px;
+    margin:auto;
+    padding:20px;
+    backdrop-filter: blur(6px);
+}
+
+/* LOGIN OVERLAY */
+#loginOverlay {
+    position: fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background: rgba(0,0,0,0.65);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+}
+#loginBox {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(15px);
+    padding:40px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 15px 40px rgba(0,0,0,0.4);
+    color:white;
+}
+#loginBox input{
+    padding:12px;
+    margin:10px 0;
+    width:240px;
+    border-radius:8px;
+    border:none;
+}
+#loginBox button{
+    padding:12px;
+    width:260px;
+    background:#1f4ea3;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+}
+#loginBox button:hover{
+    background:#163b7a;
+}
+
+/* HEADER */
+.header{
+    background:linear-gradient(135deg,#0a2a66,#1f4ea3);
+    color:white;
+    padding:25px;
+    text-align:center;
+    font-size:24px;
+    font-weight:bold;
+    letter-spacing:1px;
+    box-shadow:0 4px 20px rgba(0,0,0,0.3);
+}
+
+/* GLASS DROPDOWN CARDS */
+.dropdown{
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(10px);
+    border-radius:12px;
+    margin-bottom:20px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.2);
+    overflow:hidden;
+}
+
+.dropdown-header{
+    padding:18px 20px;
+    background:#0a2a66;
+    color:white;
+    cursor:pointer;
+    font-weight:bold;
+    display:flex;
+    justify-content:space-between;
+    font-size:16px;
+}
+
+.dropdown-content{
+    display:none;
+    padding:20px;
+}
+
+.active .dropdown-content{
+    display:block;
+}
+
+/* BUTTON */
+button{
+    padding:10px 18px;
+    background:#1f4ea3;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:500;
+}
+button:hover{
+    background:#163b7a;
+}
+
+/* TABLE */
+table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+    background:white;
+    border-radius:8px;
+    overflow:hidden;
+}
+th{
+    background:#1f4ea3;
+    color:white;
+    padding:10px;
+}
+td{
+    border:1px solid #ddd;
+    padding:8px;
+}
+td[contenteditable="true"]{
+    background:#fff8dc;
+}
+
+/* FOOTER */
+.footer{
+    text-align:center;
+    padding:15px;
+    background:#0a2a66;
+    color:white;
+    margin-top:30px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginOverlay">
+    <div id="loginBox">
+        <h2>CHABRIN FINANCIAL SYSTEM</h2>
+        <p>Secure Login</p>
+        <input type="text" id="username" placeholder="Username"><br>
+        <input type="password" id="password" placeholder="Password"><br>
+        <button onclick="login()">Login</button>
+        <p id="loginError" style="color:#ffb3b3;"></p>
+    </div>
+</div>
+
+<div class="header">
+    CHABRIN FINANCIAL 2026
+</div>
+
+<div class="container">
+
+<!-- ABOUT -->
+<div class="dropdown">
+    <div class="dropdown-header" onclick="toggle(this)">
+        About
+        <span>▼</span>
+    </div>
+    <div class="dropdown-content">
+        Chabrin Financial 2026 is a professional rental and financial
+        management system designed to manage rental workbook records,
+        monthly reconciliations, and financial statements securely.
+    </div>
+</div>
+
+<!-- INSTRUCTION -->
+<div class="dropdown">
+    <div class="dropdown-header" onclick="toggle(this)">
+        Instruction
+        <span>▼</span>
+    </div>
+    <div class="dropdown-content">
+        <p>Upload the Instruction Excel file below to view guidance.</p>
+        <input type="file" id="instructionFile" accept=".xlsx">
+        <div id="instructionDisplay"></div>
+    </div>
+</div>
+
+<!-- UPLOAD TOOL -->
+<div class="dropdown">
+    <div class="dropdown-header" onclick="toggle(this)">
+        Upload Financial Workbook
+        <span>▼</span>
+    </div>
+    <div class="dropdown-content">
+        <label>Select File Type:</label>
+        <select id="fileType">
+            <option value="rental">Rental Workbook</option>
+            <option value="reconciliation">Monthly Reconciliation</option>
+        </select>
+        <br><br>
+        <input type="file" id="mainFile" accept=".xlsx">
+        <br><br>
+        <button onclick="exportWorkbook()">Export Updated Workbook</button>
+        <div id="sheetDisplay"></div>
+    </div>
+</div>
+
+<!-- CONTACT -->
+<div class="dropdown">
+    <div class="dropdown-header" onclick="toggle(this)">
+        Contact
+        <span>▼</span>
+    </div>
+    <div class="dropdown-content">
+        <strong>Phone:</strong> 0717444340<br>
+        <strong>Company:</strong> Janetex Ltd
+    </div>
+</div>
+
+</div>
+
+<div class="footer">
+    © 2026 Chabrin Financial System
+</div>
+
+<script>
+function toggle(element){
+    element.parentElement.classList.toggle("active");
+}
+
+let workbookData = null;
+
+/* LOGIN */
+function login(){
+    const USERNAME = "admin";
+    const PASSWORD = "Chabrin2026";
+
+    const u = document.getElementById("username").value.trim();
+    const p = document.getElementById("password").value.trim();
+
+    if(u === USERNAME && p === PASSWORD){
+        document.getElementById("loginOverlay").style.display = "none";
+    } else {
+        document.getElementById("loginError").innerText = "Invalid username or password";
+    }
+}
+
+/* EXCEL UPLOAD */
+document.getElementById("mainFile").addEventListener("change", function(e){
+    const reader = new FileReader();
+    reader.onload = function(event){
+        const data = new Uint8Array(event.target.result);
+        workbookData = XLSX.read(data, {type:'array'});
+        renderSheet();
+    };
+    reader.readAsArrayBuffer(e.target.files[0]);
+});
+
+/* EXCEL INSTRUCTION FILE UPLOAD */
+document.getElementById("instructionFile").addEventListener("change", function(e){
+    const reader = new FileReader();
+    reader.onload = function(event){
+        const data = new Uint8Array(event.target.result);
+        const workbook = XLSX.read(data, {type:'array'});
+        const display = document.getElementById("instructionDisplay");
+        display.innerHTML = "";
+        workbook.SheetNames.forEach(sheetName=>{
+            const sheet = workbook.Sheets[sheetName];
+            const data = XLSX.utils.sheet_to_json(sheet, {header:1});
+            let html = `<h4>${sheetName}</h4><table>`;
+            data.forEach((row, r)=>{
+                html += "<tr>";
+                row.forEach(cell=>{
+                    html += `<td>${cell||""}</td>`;
+                });
+                html += "</tr>";
+            });
+            html += "</table><br>";
+            display.innerHTML += html;
+        });
+    };
+    reader.readAsArrayBuffer(e.target.files[0]);
+});
+
+function renderSheet(){
+    const container = document.getElementById("sheetDisplay");
+    container.innerHTML = "";
+
+    workbookData.SheetNames.forEach(sheetName=>{
+        const sheet = workbookData.Sheets[sheetName];
+        const data = XLSX.utils.sheet_to_json(sheet, {header:1});
+
+        let html = `<h3>${sheetName}</h3><table>`;
+        data.forEach((row, r)=>{
+            html += "<tr>";
+            row.forEach(cell=>{
+                if(r===0){
+                    html += `<th>${cell||""}</th>`;
+                } else {
+                    html += `<td contenteditable="true">${cell||""}</td>`;
+                }
+            });
+            html += "</tr>";
+        });
+        html += "</table><br>";
+        container.innerHTML += html;
+    });
+}
+
+function exportWorkbook(){
+    if(!workbookData){
+        alert("Upload a workbook first.");
+        return;
+    }
+    XLSX.writeFile(workbookData, "Chabrin_Financial_2026.xlsx");
+}
+</script>
+
+</body>
+</html>
